@@ -394,7 +394,7 @@ export const AboutDetailed: FC<AboutDetailedProps> = ({ scrollYProgress, range, 
                       {[
                         {
                           title: "Ingeniería de Sistemas",
-                          detail: "6 semestres cursados",
+                          detail: "8 semestres cursados",
                           place: "Universidad Central",
                           type: "Educación superior",
                         },

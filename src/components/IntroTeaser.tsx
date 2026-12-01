@@ -70,7 +70,8 @@ const StarMapGrid = ({ active }: { active: boolean }) => {
 
     const NUM_MERIDIANS = 16;
     const NUM_PARALLELS = 7;
-    const POINTS_PER_PATH = 60;
+    // ✅ OPTIMIZADO: 60 -> 40 puntos por path (menos cálculo por frame)
+    const POINTS_PER_PATH = 40;
     const RADIUS = 260;
     const STRENGTH = 32;
 
@@ -159,7 +160,8 @@ const StarMapGrid = ({ active }: { active: boolean }) => {
 
         const smoothedX = [...xs];
         const smoothedY = [...ys];
-        for (let pass = 0; pass < 4; pass++) {
+        // ✅ OPTIMIZADO: 4 -> 2 pasadas de suavizado (mitad de CPU)
+        for (let pass = 0; pass < 2; pass++) {
           const tmpX = [...smoothedX];
           const tmpY = [...smoothedY];
           for (let i = 1; i < n - 1; i++) {
@@ -294,9 +296,13 @@ const IntroTeaserScroll = ({
   const parrafoOpacity = useTransform(scrollYProgress, [g(0.15), g(0.3)], [0, 1]);
 
   const [gridActive, setGridActive] = useState(false);
-  useMotionValueEvent(fondoOpacity, "change", (v) => {
-    if (v > 0.6 && !gridActive) setGridActive(true);
-    else if (v <= 0.2 && gridActive) setGridActive(false);
+
+  // ✅ OPTIMIZADO: el StarMapGrid solo se activa cuando el Hero ya se fue
+  // Usamos el progreso GLOBAL (no el local) para sincronizar con la salida del Hero.
+  // El Hero se desvanece entre 0.2 y 0.3 del progreso global.
+  useMotionValueEvent(scrollYProgress, "change", (v: number) => {
+    const shouldActivate = v > 0.28;
+    if (shouldActivate !== gridActive) setGridActive(shouldActivate);
   });
 
   useEffect(() => {
@@ -346,9 +352,10 @@ const IntroTeaserScroll = ({
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-purple-400">Sobre mí</span>
           </motion.div>
 
+          {/* ✅ OPTIMIZADO: quitado el drop-shadow (caro de repintar) */}
           <motion.h2
             style={{ y: subtituloY, opacity: subtituloOpacity }}
-            className="mt-6 text-3xl sm:text-5xl md:text-6xl font-light font-chillax tracking-tight text-[#5511fe] drop-shadow-[0_0_24px_rgba(85,17,254,0.35)]">
+            className="mt-6 text-3xl sm:text-5xl md:text-6xl font-light font-chillax tracking-tight text-[#5511fe]">
             DISEÑO &amp; CONSTRUYO
           </motion.h2>
 
@@ -425,7 +432,7 @@ const IntroTeaserInView = () => {
           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
-          className="text-4xl font-light font-chillax tracking-tight text-[#5511fe] drop-shadow-[0_0_24px_rgba(85,17,254,0.35)] mb-4">
+          className="text-4xl font-light font-chillax tracking-tight text-[#5511fe] mb-4">
           DISEÑO &amp; CONSTRUYO
         </motion.h2>
 
@@ -473,7 +480,7 @@ const IntroTeaserInView = () => {
 };
 
 /* ============================================================
-   IntroTeaser — elige el modo
+   IntroTeaser 
    ============================================================ */
 export const IntroTeaser = ({ opacity, scrollYProgress, range, mode = "scroll" }: IntroTeaserProps) => {
   if (mode === "inview") return <IntroTeaserInView />;

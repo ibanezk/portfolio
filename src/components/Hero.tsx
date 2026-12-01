@@ -61,6 +61,7 @@ export const Hero: FC<HeroProps> = ({ scrollYProgress, isReady = true }) => {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isScrolled, setIsScrolled] = useState(false);
   const [showFloating, setShowFloating] = useState(true);
+  const [showCanvas, setShowCanvas] = useState(true); // ✅ OPTIMIZADO: controla el montaje del canvas
 
   const fallback = useMotionValue(0);
   const progress = scrollYProgress ?? fallback;
@@ -68,6 +69,11 @@ export const Hero: FC<HeroProps> = ({ scrollYProgress, isReady = true }) => {
   useMotionValueEvent(progress, "change", (v: number) => {
     const shouldShow = v < 0.28;
     if (shouldShow !== showFloating) setShowFloating(shouldShow);
+
+    // ✅ OPTIMIZADO: desmontar el canvas pesado cuando el Hero ya se está yendo
+    // El Hero se desvanece entre 0.2 y 0.3, así que en 0.25 ya no lo necesitamos
+    const shouldShowCanvas = v < 0.25;
+    if (shouldShowCanvas !== showCanvas) setShowCanvas(shouldShowCanvas);
   });
 
   useEffect(() => {
@@ -112,13 +118,15 @@ export const Hero: FC<HeroProps> = ({ scrollYProgress, isReady = true }) => {
             />
           </div>
 
-          {/* CAPA 0.5 — Partículas */}
-          <div
-            className={`absolute inset-0 z-0 pointer-events-none transition-opacity duration-700 ease-out ${
-              isScrolled ? "opacity-0" : "opacity-100"
-            }`}>
-            <StardustCanvas />
-          </div>
+          {/* CAPA 0.5 — Partículas (✅ OPTIMIZADO: solo se monta si showCanvas es true) */}
+          {showCanvas && (
+            <div
+              className={`absolute inset-0 z-0 pointer-events-none transition-opacity duration-700 ease-out ${
+                isScrolled ? "opacity-0" : "opacity-100"
+              }`}>
+              <StardustCanvas />
+            </div>
+          )}
 
           {/* CAPA 10 — Piscis */}
           <div

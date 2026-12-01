@@ -34,49 +34,44 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
     },
   });
 
-  // Fallback: cuando no hay scrollYProgress (móvil), todo visible
   const fallbackProgress = useMotionValue(1);
   const progress = scrollYProgress ?? fallbackProgress;
   const useScrollAnim = scrollYProgress !== undefined;
 
-  // Mapea un valor local [0,1] al rango global
   const r = range ?? { start: 0, end: 1 };
   const span = r.end - r.start;
   const g = (local: number) => r.start + local * span;
 
-  // Helper: si no hay animación de scroll, aplica opacity:1 por defecto
   const animStyle = (styles: any) => (useScrollAnim ? styles : { opacity: 1 });
 
-  // Badge: 0 → 0.05
+  // Badge
   const badgeX = useTransform(progress, [g(0), g(0.05)], [-30, 0]);
   const badgeOpacity = useTransform(progress, [g(0), g(0.05)], [0, 1]);
 
-  // Título: 0.03 → 0.1
+  // Título (sin blur)
   const titleX = useTransform(progress, [g(0.03), g(0.1)], [-50, 0]);
   const titleOpacity = useTransform(progress, [g(0.03), g(0.1)], [0, 1]);
-  const titleBlur = useTransform(progress, [g(0.03), g(0.1)], [10, 0]);
-  const titleFilter = useTransform(titleBlur, (v) => `blur(${v}px)`);
 
-  // Línea: 0.06 → 0.13
+  // Línea
   const lineScaleX = useTransform(progress, [g(0.06), g(0.13)], [0, 1]);
 
-  // Párrafo: 0.08 → 0.15
+  // Párrafo
   const paragraphY = useTransform(progress, [g(0.08), g(0.15)], [20, 0]);
   const paragraphOpacity = useTransform(progress, [g(0.08), g(0.15)], [0, 1]);
 
-  // Disponibilidad: 0.1 → 0.16
+  // Disponibilidad
   const availScale = useTransform(progress, [g(0.1), g(0.16)], [0.8, 1]);
   const availOpacity = useTransform(progress, [g(0.1), g(0.16)], [0, 1]);
 
-  // Email: 0.12 → 0.18
+  // Email
   const emailX = useTransform(progress, [g(0.12), g(0.18)], [-20, 0]);
   const emailOpacity = useTransform(progress, [g(0.12), g(0.18)], [0, 1]);
 
-  // Ubicación: 0.14 → 0.2
+  // Ubicación
   const locX = useTransform(progress, [g(0.14), g(0.2)], [-20, 0]);
   const locOpacity = useTransform(progress, [g(0.14), g(0.2)], [0, 1]);
 
-  // Redes: escalonado
+  // Redes
   const socialBaseStart = 0.18;
   const socialStep = 0.025;
   const socialOpacity1 = useTransform(progress, [g(socialBaseStart), g(socialBaseStart + 0.08)], [0, 1]);
@@ -101,49 +96,42 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
     [g(socialBaseStart + socialStep * 2), g(socialBaseStart + socialStep * 2 + 0.08)],
     [20, 0],
   );
-  const socialOpacity4 = useTransform(
-    progress,
-    [g(socialBaseStart + socialStep * 3), g(socialBaseStart + socialStep * 3 + 0.08)],
-    [0, 1],
-  );
-  const socialY4 = useTransform(
-    progress,
-    [g(socialBaseStart + socialStep * 3), g(socialBaseStart + socialStep * 3 + 0.08)],
-    [20, 0],
-  );
 
-  // Formulario: 0.08 → 0.22
+  // Formulario (rotateX más suave)
   const formY = useTransform(progress, [g(0.08), g(0.22)], [60, 0]);
   const formOpacity = useTransform(progress, [g(0.08), g(0.22)], [0, 1]);
-  const formRotateX = useTransform(progress, [g(0.08), g(0.22)], [12, 0]);
+  const formRotateX = useTransform(progress, [g(0.08), g(0.22)], [5, 0]);
 
   return (
     <section
       id="contact"
       className="relative w-full min-h-screen px-4 sm:px-6 py-10 sm:py-12 flex items-center overflow-hidden"
       style={{ perspective: 1200 }}>
-      {/* Fondo cósmico */}
+      {/* Fondo cósmico optimizado */}
       <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+        {/* Gradiente radial en el contenedor (barato) */}
         <div
-          className="absolute top-[20%] right-[-10%] w-[70vw] h-[70vw] max-w-[700px] max-h-[700px] rounded-full"
+          className="absolute inset-0"
           style={{
-            background: "radial-gradient(circle, rgba(168,85,247,0.10) 0%, rgba(124,58,237,0.04) 40%, transparent 70%)",
+            background:
+              "radial-gradient(circle at 75% 30%, rgba(168,85,247,0.10) 0%, rgba(124,58,237,0.04) 40%, transparent 70%)",
           }}
         />
-        {Array.from({ length: 40 }).map((_, i) => {
+        {/* Solo 18 estrellas, sin boxShadow (barato) */}
+        {Array.from({ length: 18 }).map((_, i) => {
           const x = (i * 41) % 100;
           const y = (i * 59) % 100;
           const size = (i % 3) + 1;
           return (
             <motion.span
               key={i}
-              className="absolute rounded-full bg-white"
+              className="absolute rounded-full bg-white/80"
               style={{
                 left: `${x}%`,
                 top: `${y}%`,
                 width: size,
                 height: size,
-                boxShadow: "0 0 30px rgba(85,17,254,0.5)",
+                willChange: "opacity",
               }}
               animate={{ opacity: [0.15, 0.9, 0.15] }}
               transition={{
@@ -160,20 +148,22 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
       <div className="relative z-10 max-w-6xl mx-auto w-full">
         {/* Encabezado */}
         <div className="mb-8 mt-2">
-          <motion.div style={animStyle({ x: badgeX, opacity: badgeOpacity })} className="flex items-center gap-3 mb-2">
+          <motion.div
+            style={animStyle({ x: badgeX, opacity: badgeOpacity })}
+            className="flex items-center gap-3 mb-2 will-change-transform will-change-opacity">
             <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
             <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-purple-400">// CONTACTO</span>
           </motion.div>
 
           <motion.h2
-            style={animStyle({ x: titleX, opacity: titleOpacity, filter: titleFilter })}
-            className="font-chillax font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-[0.95]">
+            style={animStyle({ x: titleX, opacity: titleOpacity })}
+            className="font-chillax font-extrabold text-3xl sm:text-5xl text-white tracking-tight leading-[0.95] will-change-transform will-change-opacity">
             ¿Creamos algo juntos?
           </motion.h2>
 
           <motion.div
             style={animStyle({ scaleX: lineScaleX })}
-            className="w-24 h-px bg-gradient-to-r from-purple-500 to-transparent origin-left mt-4"
+            className="w-24 h-px bg-gradient-to-r from-purple-500 to-transparent origin-left mt-4 will-change-transform"
           />
         </div>
 
@@ -182,14 +172,14 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
           <div className="lg:col-span-5 space-y-5">
             <motion.p
               style={animStyle({ y: paragraphY, opacity: paragraphOpacity })}
-              className="text-gray-300 text-sm leading-relaxed">
+              className="text-gray-300 text-sm leading-relaxed will-change-transform will-change-opacity">
               Estoy disponible para roles como desarrolladora Full-Stack, proyectos freelance o colaboraciones
               creativas. Si tienes una propuesta o idea en mente, hablemos.
             </motion.p>
 
             <motion.div
               style={animStyle({ scale: availScale, opacity: availOpacity })}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-green-500/30 bg-green-500/10 origin-left">
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-green-500/30 bg-green-500/10 origin-left will-change-transform will-change-opacity">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
@@ -200,7 +190,9 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
             </motion.div>
 
             <div className="space-y-4 pt-3 border-t border-white/10">
-              <motion.div style={animStyle({ x: emailX, opacity: emailOpacity })} className="flex flex-col">
+              <motion.div
+                style={animStyle({ x: emailX, opacity: emailOpacity })}
+                className="flex flex-col will-change-transform will-change-opacity">
                 <span className="text-[10px] text-gray-500 font-mono uppercase tracking-wider mb-0.5">Email</span>
                 <a
                   href="mailto:ibanezkaren64@gmail.com"
@@ -209,7 +201,9 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
                 </a>
               </motion.div>
 
-              <motion.div style={animStyle({ x: locX, opacity: locOpacity })} className="flex flex-col">
+              <motion.div
+                style={animStyle({ x: locX, opacity: locOpacity })}
+                className="flex flex-col will-change-transform will-change-opacity">
                 <span className="text-[10px] text-gray-500 font-mono uppercase tracking-wider mb-0.5">Ubicación</span>
                 <span className="text-sm text-gray-300">Bogotá, Colombia 🇨🇴</span>
               </motion.div>
@@ -226,15 +220,15 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
                 href="https://wa.me/573174525784?text=Hola%20Karen%2C%20vi%20tu%20portafolio%20y%20quer%C3%ADa%20contactarte."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs sm:text-sm font-mono px-4 py-2 rounded-full border text-gray-100 hover:scale-105 transition-all">
+                className="text-xs sm:text-sm font-mono px-4 py-2 rounded-full border text-gray-100 hover:scale-105 transition-all will-change-transform will-change-opacity">
                 WhatsApp ↗
               </motion.a>
               <motion.a
                 style={animStyle({ y: socialY2, opacity: socialOpacity2 })}
-                href="https://github.com/ibanezk?tab=repositories"
+                href="https://github.com/TU_USUARIO"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs sm:text-sm font-mono px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 text-gray-300 hover:text-white hover:border-white/30 transition-all">
+                className="text-xs sm:text-sm font-mono px-4 py-2 rounded-full bg-white/[0.03] border border-white/10 text-gray-300 hover:text-white hover:border-white/30 transition-all will-change-transform will-change-opacity">
                 GitHub ↗
               </motion.a>
               <motion.a
@@ -244,18 +238,11 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
                   backgroundColor: "rgba(10, 102, 194, 0.12)",
                   borderColor: "rgba(10, 102, 194, 0.40)",
                 })}
-                href="https://www.linkedin.com/in/karen-iba%C3%B1ez-00930a283/"
+                href="https://linkedin.com/in/TU_USUARIO"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs sm:text-sm font-mono px-4 py-2 rounded-full border text-gray-100 hover:scale-105 transition-all">
+                className="text-xs sm:text-sm font-mono px-4 py-2 rounded-full border text-gray-100 hover:scale-105 transition-all will-change-transform will-change-opacity">
                 LinkedIn ↗
-              </motion.a>
-              <motion.a
-                style={animStyle({ y: socialY4, opacity: socialOpacity4 })}
-                href="/cv-karen-ibanez.pdf"
-                download
-                className="text-xs sm:text-sm font-mono px-4 py-2 rounded-full bg-purple-600/20 border border-purple-500/40 text-purple-300 hover:bg-purple-600/30 hover:text-white transition-all">
-                Descargar CV ↓
               </motion.a>
             </div>
           </div>
@@ -263,7 +250,7 @@ export const Contact: FC<ContactProps> = ({ scrollYProgress, range }) => {
           {/* Columna derecha: formulario */}
           <motion.div
             style={animStyle({ y: formY, opacity: formOpacity, rotateX: formRotateX })}
-            className="lg:col-span-7 origin-top">
+            className="lg:col-span-7 origin-top will-change-transform will-change-opacity">
             <form
               onSubmit={handleSubmit(onSubmit)}
               className="backdrop-blur-xl bg-gradient-to-b from-white/[0.03] to-white/[0.01] border border-white/10 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-3 relative overflow-hidden">
